@@ -7,6 +7,16 @@ export const commentCreated: AppBlock = {
   category: "Webhooks",
   entrypoint: true,
 
+  config: {
+    projectKeys: {
+      name: "Project Keys",
+      description:
+        "Filter by project keys (optional). Leave empty to receive all projects.",
+      type: ["string"],
+      required: false,
+    },
+  },
+
   inputs: {},
 
   onInternalMessage: async (input) => {
