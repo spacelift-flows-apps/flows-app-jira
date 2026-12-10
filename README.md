@@ -33,20 +33,41 @@ Comprehensive Jira integration for DevOps teams. Automate issue management, trac
 
 ### 1. Configure Jira Connection
 
-1. Generate credentials:
+Pick the authentication method that matches your Jira deployment.
 
-   **For Atlassian Cloud:**
-   - Go to [Atlassian Account Settings](https://id.atlassian.com/manage-profile/security/api-tokens)
-   - Click "Create API token" and copy it
+#### Atlassian Cloud – classic API token
 
-   **For Self-hosted Jira:**
-   - Use your Jira username and password, or
-   - Generate a Personal Access Token in Jira settings
+1. Go to [Atlassian API tokens](https://id.atlassian.com/manage-profile/security/api-tokens)
+2. Click **Create API token** and copy it
+3. Configure the app:
+   - **Jira URL**: `https://your-domain.atlassian.net`
+   - **Email**: your Atlassian account email
+   - **API Token**: the token from step 2
 
-2. Configure the app:
-   - **Jira URL**: Your instance URL (e.g., `https://yourcompany.atlassian.net` or `https://jira.yourcompany.com`)
-   - **Email**: Your Jira account email (for Cloud) or username (for self-hosted)
-   - **API Token**: The token from step 1 or your password
+#### Atlassian Cloud – scoped API token
+
+Scoped tokens can't call your site URL directly; requests must go through the Atlassian API gateway.
+
+1. Find your Cloud ID by opening `https://your-domain.atlassian.net/_edge/tenant_info` (returns `{"cloudId": "..."}`)
+2. Go to [Atlassian API tokens](https://id.atlassian.com/manage-profile/security/api-tokens), click **Create API token with scopes**, select **Jira** and grant the scopes below
+3. Configure the app:
+   - **Jira URL**: `https://api.atlassian.com/ex/jira/{cloudId}`
+   - **Email**: your Atlassian account email
+   - **API Token**: the scoped token
+
+**Minimum scopes required for the app to connect** (choose either set):
+
+| Classic scopes                     | Granular scopes                                                                                                                                                                              |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `read:jira-user`, `read:jira-work` | `read:user:jira`, `read:group:jira`, `read:application-role:jira`, `read:avatar:jira`, `read:field:jira`, `read:field-configuration:jira`, `read:project:jira`, `read:project-category:jira` |
+
+**Additional scopes for write blocks.** Blocks that create or modify data (Create/Update/Transition Issue, Add Comment, Assign Issue, Link Issues, Create/Update Version, etc.) also need write access, e.g. the classic `write:jira-work` scope. Service Desk blocks additionally need `read:servicedesk-request` and `write:servicedesk-request`.
+
+#### Self-hosted Jira (Server / Data Center)
+
+- **Jira URL**: your instance URL, e.g. `https://jira.yourcompany.com`
+- **Email**: your Jira username
+- **API Token**: your password or a Personal Access Token
 
 ### 2. Set up Webhooks (Optional)
 
@@ -64,7 +85,7 @@ Add Jira blocks to your flows and connect them to your DevOps pipelines.
 
 ## Available Blocks
 
-### Issue Operations (10 blocks)
+### Issue Operations (11 blocks)
 
 - **Create Issue**: Create tickets with full configuration
 - **Get Issue**: Retrieve issue details with custom fields
@@ -76,6 +97,7 @@ Add Jira blocks to your flows and connect them to your DevOps pipelines.
 - **Add Watchers**: Subscribe users to issue notifications
 - **Link Issues**: Create dependencies and relationships
 - **Add External Link**: Connect issues to external resources
+- **Send Notification**: Send issue notifications to users and groups
 
 ### Project Management (2 blocks)
 
@@ -85,6 +107,16 @@ Add Jira blocks to your flows and connect them to your DevOps pipelines.
 ### User Management (1 block)
 
 - **Get User Details**: Find users by email or account ID
+
+### Service Desk (7 blocks)
+
+- **Create Service Desk Request**: Raise customer requests in Jira Service Management
+- **Get SLA Information**: Retrieve SLA status for a request
+- **Add Request Participants**: Add participants to a request
+- **Add Internal Note**: Add an agent-only comment
+- **Add Customer Response**: Add a customer-visible comment
+- **Get Approvals**: List pending and completed approvals
+- **Respond to Approval**: Approve or decline a request
 
 ### Webhook Events (4 blocks)
 
@@ -121,7 +153,8 @@ PR Merged → Link to Issue → Add Comment → Update Story Points
 
 ## Authentication & Security
 
-- **API Token Authentication**: Secure token-based authentication with Atlassian
+- **API Token Authentication**: Supports classic and scoped Atlassian API tokens (see [Configure Jira Connection](#1-configure-jira-connection))
+- **Least Privilege**: Use a scoped token to limit the app to only the Jira operations your flows need
 - **Webhook Security**: HMAC-SHA256 signature verification for webhook requests
 - **Permission Scoping**: Uses your Jira permissions - only access what you can access
 - **Encrypted Storage**: API tokens stored securely with encryption
