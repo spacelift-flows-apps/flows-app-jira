@@ -48,7 +48,7 @@ async function fetchAndCacheFieldMapping(config: {
 export const app = defineApp({
   name: "Jira Integration",
   installationInstructions:
-    "Jira integration app for managing issues, projects, and workflows.\n\nTo install:\n1. Add your Jira instance URL (e.g., https://your-domain.atlassian.net)\n2. Add your email address\n3. Add your Jira API token (generate from Account Settings > Security > API tokens)\n4. (Optional) Set up webhook integration:\n   - In Jira, go to Settings > System > Webhooks\n   - Click 'Create a Webhook'\n   - Use <copyable>`{appEndpointUrl}`</copyable> as webhook URL\n   - Select desired events: Issue Created, Issue Updated, Comment Created, etc.\n   - Click 'Create'\n   - Copy the generated secret and paste it in the 'Webhook Secret' field below\n5. Start using the blocks in your flows",
+    "Jira integration app for managing issues, projects, and workflows.\n\nTo install:\n1. Add your Jira URL:\n   - Classic API token: your instance URL (e.g., https://your-domain.atlassian.net)\n   - Scoped API token: https://api.atlassian.com/ex/jira/{cloudId} — find your cloud ID at https://your-domain.atlassian.net/_edge/tenant_info\n2. Add your Atlassian account email address\n3. Add your Jira API token (generate at https://id.atlassian.com/manage-profile/security/api-tokens)\n   - Scoped tokens need at least these scopes to connect, either:\n     - Classic: read:jira-user, read:jira-work\n     - Granular: read:user:jira, read:group:jira, read:application-role:jira, read:avatar:jira, read:field:jira, read:field-configuration:jira, read:project:jira, read:project-category:jira\n   - Blocks that create or modify data also need write scopes (e.g., write:jira-work); Service Desk blocks need read:servicedesk-request and write:servicedesk-request\n4. (Optional) Set up webhook integration:\n   - In Jira, go to Settings > System > Webhooks\n   - Click 'Create a Webhook'\n   - Use <copyable>`{appEndpointUrl}`</copyable> as webhook URL\n   - Select desired events: Issue Created, Issue Updated, Comment Created, etc.\n   - Click 'Create'\n   - Copy the generated secret and paste it in the 'Webhook Secret' field below\n5. Start using the blocks in your flows",
 
   blocks,
 
@@ -56,7 +56,7 @@ export const app = defineApp({
     jiraUrl: {
       name: "Jira URL",
       description:
-        "Your Jira instance URL (e.g., https://your-domain.atlassian.net)",
+        "Your Jira instance URL (e.g., https://your-domain.atlassian.net). For scoped API tokens use https://api.atlassian.com/ex/jira/{cloudId}",
       type: "string",
       required: true,
     },
@@ -69,7 +69,7 @@ export const app = defineApp({
     apiToken: {
       name: "API Token",
       description:
-        "Your Jira API token (generate from Account Settings > Security > API tokens)",
+        "Your Jira API token, classic or scoped (generate from Account Settings > Security > API tokens)",
       type: "string",
       required: true,
       sensitive: true,
